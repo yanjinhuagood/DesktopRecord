@@ -28,6 +28,17 @@ namespace DesktopRecord.Helper
         // ffmpeg.exe实体文件路径
         static string ffmpegPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ffmpeg.exe");
 
+        // 录制生成的视频文件完整路径
+        static string outputFilePath;
+
+        /// <summary>
+        /// 获取最近一次录制的视频文件完整路径
+        /// </summary>
+        public static string OutputFilePath
+        {
+            get { return outputFilePath; }
+        }
+
         /// <summary>
         /// 功能: 开始录制
         /// </summary>
@@ -35,10 +46,12 @@ namespace DesktopRecord.Helper
         {
             if(!File.Exists(ffmpegPath))
                 return false;
+            // 使用程序运行根目录的绝对路径保存，避免相对路径导致视频保存位置不确定而找不到
+            outputFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DateTime.Now.ToString("yyyyMMddHHmmss") + "_DesktopRecord.mp4");
             var processInfo = new ProcessStartInfo
             {
                 FileName = ffmpegPath,
-                Arguments = "-f gdigrab -framerate 30 -offset_x 0 -offset_y 0 -video_size 1920x1080 -i desktop -c:v libx264 -preset ultrafast -crf 0 " + DateTime.Now.ToString("yyyyMMddHHmmss") + "_DesktopRecord.mp4",
+                Arguments = "-f gdigrab -framerate 30 -offset_x 0 -offset_y 0 -video_size 1920x1080 -i desktop -c:v libx264 -preset ultrafast -crf 0 \"" + outputFilePath + "\"",
                 UseShellExecute = false,
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
